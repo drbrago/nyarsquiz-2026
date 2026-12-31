@@ -1,4 +1,7 @@
-<!doctype html><html lang="sv"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nyårsquiz • 2026</title>
+<!doctype html><html lang="sv"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nyårsquiz">
+<meta name="theme-color" content="#090b30"><title>Nyårsquiz • 2026</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b0c2e;color:#fff8df;text-align:center;font: bold clamp(16px,2.9vmin,42px) "Arial Rounded MT Bold",Arial,sans-serif}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;transition:opacity .3s}body.play canvas{opacity:.34}
@@ -29,8 +32,19 @@ a{color:inherit}progress{width:33vw;height:.55em;accent-color:#ffd264}
 @media (orientation:landscape) and (max-height:560px){
 body{font-size:clamp(11px,3.35vh,16px)}main{gap:2.1vh;padding:8vh 3vw 4vh}h2{font-size:5.6vh}nav{top:2vh;left:2vw;right:2vw}nav button{padding:.75em}button{touch-action:manipulation}.teams button{min-height:9vh}.answer{min-height:16vh}.names{width:62vw}input{font-size:16px;padding:.4em}.row{gap:1vh}.primary{padding:.6em 1.4em}}
 @media (orientation:portrait){main{gap:2.3vh;padding:10vh 4vw 4vh}nav{top:2vh}.teams{display:grid;grid-template-columns:repeat(2,1fr)}.teams button{min-height:44px}.names input{padding:.6em}.answer{font-size:1.12em}}
+dialog{background:#171640;color:inherit;border:2px solid #89efe7;border-radius:20px;max-width:min(90vw,32em);padding:1.5em}
+dialog::backdrop{background:#060624de}dialog p{margin:1em auto}
+#full{min-height:36px;font-size:max(12px,1em)}
+@media(orientation:landscape) and (max-height:560px){
+html{-webkit-text-size-adjust:100%}
+body{font-size:clamp(11px,3.35dvh,16px)}
+main{padding:9dvh 3vw 4dvh;gap:2dvh}
+nav{top:1.5dvh}h2{font-size:5.6dvh}
+.answer{min-height:16dvh}.teams button{min-height:9dvh}
+}
 </style>
 <canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
+<dialog id="tips" aria-labelledby="tipsTitle"><h2 id="tipsTitle">Helskärm</h2><p></p><form method="dialog"><button autofocus>Stäng</button></form></dialog>
 <script>
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
 function sky(){
@@ -88,8 +102,34 @@ const questions=[
 ['Vilken månad gick Sverige till riksdagsval?','September|Oktober|November',1,'Valdagen var söndagen den 13 september.',12],
 ['I årets julkalender råkade Per flyga till Nordpolen. Vad åkte han i?','En luftballong|En släde|Ett flygplan',2,'I Den ofrivillige tomten försökte Per bara flytta släden.',13]]
 const main=document.querySelector('main'),leftBox=document.querySelector('#left'),full=document.querySelector('#full')
-if(!document.fullscreenEnabled)full.hidden=true;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.textContent='Använd webbläsarens helskärmsläge'}}
-document.onfullscreenchange=()=>full.textContent=document.fullscreenElement?'⛶  Avsluta helskärm':'⛶  Helskärm'
+const tips=document.querySelector('#tips'),root=document.documentElement
+const activeFull=()=>document.fullscreenElement||document.webkitFullscreenElement
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches
+function updateFull(){
+ const active=!!activeFull()
+ full.hidden=!!standalone&&!active
+ full.textContent=active?'⛶  Avsluta helskärm':'⛶  Helskärm'
+ full.setAttribute('aria-pressed',String(active))
+}
+function fullHelp(){
+ if(activeFull())return
+ tips.querySelector('p').textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ ?'Öppna quizet i Safari. Tryck på Dela → Lägg till på hemskärmen. Slå på ”Öppna som webbapp” om valet finns. Tryck på Lägg till och starta sedan quizet från den nya ikonen. Då börjar ett nytt spel.'
+ :'Webbläsaren tillåter inte helskärm här. Öppna länken direkt i Chrome eller Safari, eller välj helskärm i webbläsarens meny.'
+ if(!tips.open){if(tips.showModal)tips.showModal();else alert(tips.querySelector('p').textContent)}
+}
+full.onclick=async()=>{
+ try{
+ if(activeFull())await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+ else if(document.fullscreenEnabled&&root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'})
+ else if(document.webkitFullscreenEnabled&&root.webkitRequestFullscreen)await root.webkitRequestFullscreen()
+ else fullHelp()
+ }catch{fullHelp()}
+ updateFull()
+}
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,updateFull)
+for(const event of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(event,fullHelp)
+updateFull()
 let count=2,names=['Raketerna','Stjärnorna','Tomteblossen','Kometerna','Glittret','Konfettin'],points=[],i=0,mode='home'
 const btn=(label,fn,cl='')=>`<button class="${cl}" onclick="${fn}">${label}</button>`
 const go=(label,fn)=>btn(label+' &nbsp; →',fn,'primary')
@@ -119,7 +159,7 @@ function board(){
 let rank=teams().map((n,j)=>[safe(n),score(j)]).sort((a,b)=>b[1]-a[1]),last=i===16,tie=rank.filter(x=>x[1]===rank[0][1]).length>1
 show(last?'end':'board',`<small>${last?'✦ Gott nytt år 2027! ✦':'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
 document.onkeydown=e=>{
-if(e.repeat||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
+if(tips.open||e.repeat||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
 if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary').click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
