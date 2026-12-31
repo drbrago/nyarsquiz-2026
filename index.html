@@ -1,0 +1,128 @@
+<!doctype html><html lang="sv"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nyårsquiz • 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0c2e;color:#fff8df;text-align:center;font: bold clamp(16px,2.9vmin,42px) "Arial Rounded MT Bold",Arial,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;transition:opacity .3s}body.play canvas{opacity:.34}
+main{min-height:100vh;min-height:100dvh;padding:10vh 4vw 8vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3.3vmin}
+button,input{color:inherit;background:#262559;border:2px solid #ffffff40;border-radius:2vmin;padding:.65em 1em;font:inherit;cursor:pointer}
+button:hover,button:focus-visible,input:focus{border-color:white;outline:3px solid #83e9ff;outline-offset:3px}
+button:active{transform:translateY(3px)}
+.primary{background:#ffca53;color:#211133;border:0;border-radius:99px;box-shadow:0 .23em #d9743a,0 .4em 1em #09052670;padding:.62em 1.65em;font-size:1.28em;font-weight:900}
+h1,h2,p{margin:0}h1{font:1000 min(13.6vw,22vmin)/.98 "Arial Black",Arial,sans-serif;letter-spacing:-.07em;transform:rotate(-4deg);text-shadow:0 .035em #ff917a,0 .075em #b63a75,0 .11em #511655,0 .15em .17em #110c32;margin-bottom:3vmin}
+h1 span{display:block;color:#ffcf55;letter-spacing:.015em;font-size:.92em;text-shadow:0 .045em #ec7538,0 .085em #b13d5a,0 .11em #641849}
+h2{font-size:clamp(25px,5.6vmin,96px);line-height:1.14;max-width:24em;text-wrap:balance}
+small,.eyebrow{font-size:.85em;color:#89efe7;letter-spacing:.16em;text-transform:uppercase}
+p{line-height:1.4;text-wrap:balance;max-width:38em}
+nav{position:absolute;top:3.5vh;left:4vw;right:4vw;display:flex;justify-content:space-between;font-size:.8em;z-index:2}
+nav button{background:#0d0e35aa;border-radius:99px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:1.7vmin}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vmin;width:min(90vw,65vmin)}
+input{width:100%;text-align:center;cursor:text}
+.chosen{color:#12153b;background:#89efe7}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:2vmin;width:min(92vw,158vmin)}
+.answer{background:#25225a;border:2px solid #817cb5;border-radius:2.6vmin;display:flex;align-items:center;justify-content:center;gap:1.5vmin;flex-direction:column;min-height:18vmin;padding:1.7vmin;font-size:1.4em}
+b{display:inline-grid;place-items:center;border-radius:50%;height:1.52em;width:1.52em;background:#ff92aa;color:#18143b}
+.answer:nth-child(2) b{background:#ffd264}.answer:nth-child(3) b{background:#82d8ff}
+.right{background:#125951;border-color:#76ffbf}.right b{background:#76ffbf!important}
+.teams button{padding:.52em .82em}.muted{color:#d0ccec;font-size:.87em}
+a{color:inherit}progress{width:33vw;height:.55em;accent-color:#ffd264}
+@media(max-aspect-ratio:1/1){.answers{grid-template-columns:1fr}.answer{flex-direction:row;min-height:0;font-size:1.16em;padding:.6em}.names{width:90vw}main{padding-top:13vh}h1{font-size:16vw}}
+@media (orientation:landscape) and (max-height:560px){
+body{font-size:clamp(11px,3.35vh,16px)}main{gap:2.1vh;padding:8vh 3vw 4vh}h2{font-size:5.6vh}nav{top:2vh;left:2vw;right:2vw}nav button{padding:.75em}button{touch-action:manipulation}.teams button{min-height:9vh}.answer{min-height:16vh}.names{width:62vw}input{font-size:16px;padding:.4em}.row{gap:1vh}.primary{padding:.6em 1.4em}}
+@media (orientation:portrait){main{gap:2.3vh;padding:10vh 4vw 4vh}nav{top:2vh}.teams{display:grid;grid-template-columns:repeat(2,1fr)}.teams button{min-height:44px}.names input{padding:.6em}.answer{font-size:1.12em}}
+</style>
+<canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+function sky(){
+let w=innerWidth,h=innerHeight,s=Math.min(w/1280,h/720),d=Math.min(devicePixelRatio,2)
+canvas.width=w*d;canvas.height=h*d;c.scale(d,d)
+let seed=2026,r=()=>((seed=seed*16807%2147483647)/2147483647)
+let bg=c.createLinearGradient(0,0,0,h);['#090b30','#1f1858','#64418b','#fe8f89'].forEach((col,i)=>bg.addColorStop([0,.53,.85,1][i],col))
+c.fillStyle=bg;c.fillRect(0,0,w,h)
+function star(x,y,z,color){c.fillStyle=color;c.beginPath();for(let i=0;i<8;i++){let a=i*Math.PI/4,l=i%2?z*.28:z;c.lineTo(x+l*Math.cos(a),y+1.3*l*Math.sin(a))}c.fill()}
+for(let i=0;i<240;i++)star(r()*w,r()*h,(1+r()**5*6)*s,'#fff2bd')
+function burst(x,y,R,col){
+c.save();c.translate(x*w,y*h);c.scale(R*s,R*s);c.lineCap='round'
+for(let j=0;j<57;j++){c.rotate(2.4);let l=.45+r()*.65;c.strokeStyle=j%4?col:'#fff4bb';c.lineWidth=.009+r()*.012;c.beginPath();c.moveTo(.12+r()*.23,0);c.quadraticCurveTo(l*.7,.01,l,.09);c.stroke();star(l+.06,.106,.022,c.strokeStyle);star(l+.14,.135,.012,c.strokeStyle)}
+c.restore()}
+burst(.13,.31,111,'#ff738c');burst(.86,.27,132,'#ffbc4d');burst(.24,.63,60,'#ffbe53');burst(.79,.58,72,'#66efe5')
+for(let i=0;i<65;i++){let x=r();if(x>.26&&x<.74)continue;c.save();c.translate(x*w,r()*h*.86);c.rotate(r()*6);c.fillStyle=['#ff79a7','#ffd064','#72efed'][i%3];c.fillRect(0,0,5*s,12*s);c.restore()}
+for(let layer=0;layer<2;layer++){
+let x=0;while(x<w){let a=(22+r()*58)*s,y=h-(24+r()*92+Math.abs(x/w-.5)*95-layer*60)*s
+let col=layer?'#0c0c2b':'#30204e';c.fillStyle=col;c.fillRect(x,y,a,h-y);c.fillRect(x+a*.2,y-9*s,a*.6,10*s)
+if(r()<.25){c.beginPath();c.moveTo(x,y);c.lineTo(x+a/2,y-40*s);c.lineTo(x+a,y);c.fill()}
+for(let u=x+8*s;u<x+a-6*s;u+=12*s)for(let v=y+9*s;v<h;v+=15*s){c.fillStyle=r()<.24?'#ffd27a':'#69558870';c.fillRect(u,v,4*s,7*s)}x+=a-1}}
+}
+sky();onresize=sky
+const sources=[
+'https://www.svt.se/kultur/melodifestivalen-2026?inlagg=48734bcd493d869ec5f4c2a218d79471',
+'https://www.eurovision.com/eurovision-song-contest/vienna-2026/',
+'https://www.oscars.org/oscars/ceremonies/2026',
+'https://press.pokemon.com/en-CA/The-Pokemon-Company-Group-Reveals-2026-Pokemon-Day-Plans-Including-Pok',
+'https://sok.se/arkiv-for-artiklar/2026-03-07-sverige---varldens-basta---pa-vinter-os.html',
+'https://www.olympics.com/ioc/faq/future-olympic-games/what-is-the-mascot-for-the-paris-games',
+'https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/fifa-world-cup-2026-hosts-cities-dates-usa-mexico-canada',
+'https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/spain-argentina-final-report-highlights',
+'https://www.nasa.gov/mission/artemis-ii/',
+'https://science.nasa.gov/eclipses/future-eclipses/total-solar-eclipse-on-august-12-2026/',
+'https://lifestyle.royalmint.com/lunar/',
+'https://www.kungahuset.se/arkiv/pressmeddelanden/2026-01-07-kungen-och-drottningen-firas-under-2026',
+'https://www.swedenabroad.se/sv/utlandsmyndigheter/polen-warszawa/aktuellt/val-2026/',
+'https://www.svt.se/kontakt/julkalendern-och-luckoppningen']
+const rounds=['Scen & skärm','Heja, heja!','Jorden runt','Hemma i Sverige']
+const questions=[
+['Vem vann Melodifestivalen 2026?','Zara Larsson|Felicia|Molly Sandén',2,'Felicia tog hem segern med låten My System.',0],
+['Vilken film vann en Oscar för bästa animerade långfilm?','KPop Demon Hunters|Zootropolis 2|Elio',1,'KPop Demon Hunters vann på Oscarsgalan i mars.',2],
+['Pokémon fyllde jämnt i år. Hur många ljus behövdes på tårtan?','10|20|30',3,'De första spelen kom ut i Japan 1996.',3],
+['Vilket land vann Eurovision för allra första gången med Bangaranga?','Island|Bulgarien|Malta',2,'Bulgarien vann den 70:e upplagan i Wien.',1],
+['I vilket land hölls vinter-OS i februari?','Italien|Frankrike|Norge',1,'Spelen hölls i Milano och Cortina i norra Italien.',4],
+['Vinterspelens maskotar hette Tina och Milo. Vad var de för djur?','Fjällrävar|Isbjörnar|Hermeliner',3,'De två små hermelinerna är syskon.',5],
+['Herrarnas fotbolls-VM spelades i USA, Kanada och vilket land till?','Brasilien|Mexiko|Japan',2,'Hela 48 landslag deltog i de tre värdländerna.',6],
+['Vilket lag vann VM-finalen i herrfotboll mot Argentina?','Spanien|Tyskland|Portugal',1,'Spanien vann med matchens enda mål.',7],
+['Vilket djurs år började vid det kinesiska nyåret i februari?','Drakens|Apans|Hästens',3,'2026 var det hästens tur i den kinesiska djurkretsen.',10],
+['Vart flög astronauterna på Artemis II i april?','Runt månen|Till Mars|Till rymdstationen',1,'De flög runt månen utan att landa på den.',8],
+['Den 12 augusti mörknade himlen över delar av Island. Vad hände?','Sandstorm|Solförmörkelse|Polarnatt',2,'Månen täckte hela solskivan på delar av Island.',9],
+['Hur många astronauter fick samsas i rymdkapseln Orion på Artemis II?','Två|Sex|Fyra',3,'Reid, Victor, Christina och Jeremy reste tillsammans.',8],
+['Hur gammal blev kung Carl XVI Gustaf på valborg?','75 år|80 år|85 år',2,'Den 30 april firade kungen sin 80-årsdag.',11],
+['Ebba Andersson tog OS-guld på skidor. Hur lång var damernas längsta sträcka?','En mil|Tre mil|Fem mil',3,'Ebba vann den första femmilen för damer i OS.',4],
+['Vilken månad gick Sverige till riksdagsval?','September|Oktober|November',1,'Valdagen var söndagen den 13 september.',12],
+['I årets julkalender råkade Per flyga till Nordpolen. Vad åkte han i?','En luftballong|En släde|Ett flygplan',2,'I Den ofrivillige tomten försökte Per bara flytta släden.',13]]
+const main=document.querySelector('main'),leftBox=document.querySelector('#left'),full=document.querySelector('#full')
+if(!document.fullscreenEnabled)full.hidden=true;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.textContent='Använd webbläsarens helskärmsläge'}}
+document.onfullscreenchange=()=>full.textContent=document.fullscreenElement?'⛶  Avsluta helskärm':'⛶  Helskärm'
+let count=2,names=['Raketerna','Stjärnorna','Tomteblossen','Kometerna','Glittret','Konfettin'],points=[],i=0,mode='home'
+const btn=(label,fn,cl='')=>`<button class="${cl}" onclick="${fn}">${label}</button>`
+const go=(label,fn)=>btn(label+' &nbsp; →',fn,'primary')
+const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const teams=()=>names.slice(0,count)
+function show(state,html,back=''){
+mode=state;document.body.className=['home','end'].includes(mode)?'':'play'
+leftBox.innerHTML=back?btn('← &nbsp; Tillbaka',back):''
+main.innerHTML=html;scrollTo(0,0)}
+function home(){show('home',`<div class="eyebrow">✦ &nbsp; Familjens &nbsp; ✦</div><h1>Nyårsquiz<span>2026</span></h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; 1–6 lag</p>`+go('Välj lag','setup()'))}
+function setup(n=count){count=n;show('setup',`<small>Före start</small><h2>Hur många lag är ni?</h2><div class="row">${names.map((_,j)=>btn(j+1,'setup('+(j+1)+')',count===j+1?'chosen':'')).join('')}</div>
+<div class="names">${teams().map((name,j)=>`<input maxlength="14" aria-label="Lag ${j+1}" onfocus="this.select()" oninput="names[${j}]=this.value" value="${safe(name)}" placeholder="Lag ${j+1}">`).join('')}</div>
+<p>Visa 1, 2 eller 3 fingrar samtidigt. Spelledaren visar svaret och ger varje lag som svarat rätt en poäng.</p>`+go('Starta quizet','start()'),'home()')}
+function start(){names=names.map((s,j)=>s.trim()||'Lag '+(j+1));points=questions.map(()=>teams().map(()=>0));i=0;ask()}
+function score(j){return points.slice(0,i).reduce((a,p)=>a+p[j],0)}
+function ask(reveal=false){
+const [q,a,k,f,u]=questions[i]
+show(reveal?'answer':'question',`<small>Runda ${1+(i>>2)} · ${rounds[i>>2]} &nbsp; / &nbsp; Fråga ${i+1} av 16</small><progress max="16" value="${i+1}"></progress><h2>${q}</h2>
+<div class="answers">${a.split('|').map((v,j)=>`<div class="answer ${reveal&&j+1===k?'right':''}"><b>${j+1}</b><div>${reveal&&k===j+1?'✓ ':''}${v}</div></div>`).join('')}</div>`+
+(reveal?`<p>${f} <a class="muted" href="${sources[u]}" target="_blank" rel="noopener" aria-label="Källa">↗</a></p><div class="muted">Vilka svarade rätt? Markera lagen för +1 poäng.</div><div class="row teams">${teams().map((name,j)=>btn((points[i][j]?'✓ ':'')+safe(name)+' · '+(score(j)+points[i][j]),'toggle('+j+')',points[i][j]?'chosen':'')).join('')}</div>`+go(i===15?'Visa resultat':i%4===3?'Poängställning':'Nästa fråga','next()'):
+'<p>Alla visar sitt svar på tre!</p>'+go('Visa rätt svar','ask(true)')),
+reveal?'ask()':i?'previous()':'setup()')}
+function toggle(j){points[i][j]^=1;ask(true)}
+function previous(){i--;ask(true)}
+function next(){i++;if(i%4)ask();else board()}
+function board(){
+let rank=teams().map((n,j)=>[safe(n),score(j)]).sort((a,b)=>b[1]-a[1]),last=i===16,tie=rank.filter(x=>x[1]===rank[0][1]).length>1
+show(last?'end':'board',`<small>${last?'✦ Gott nytt år 2027! ✦':'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
+document.onkeydown=e=>{
+if(e.repeat||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
+if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
+if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary').click()}
+if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
+if(e.key==='f')full.click()}
+home()
+</script></html>
