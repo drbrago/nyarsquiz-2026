@@ -87,7 +87,7 @@ function hostGame(){
   if(p!==peer)return
   clearTimeout(joinTimeout)
   const code=qrcode(0,'M')
-  code.addData(location.origin+location.pathname+'?spel=1#'+pin)
+  code.addData(location.origin+location.pathname+(marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
   code.make()
   qr=code.createSvgTag({scalable:true,margin:8,cellSize:2})
   renderHost()
@@ -130,7 +130,7 @@ function hostGame(){
 }
 function stateFor(user){
  const list=[...players.values()]
- return {phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
+ return {marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
   count:list.length,answered:list.filter(v=>v.answer).length,answer:user?.answer||0,score:user?.score||0,
   names:list.map(v=>v.name),rank:['scores','final'].includes(phase)?list.map(v=>[v.name,v.score]).sort((a,b)=>b[1]-a[1]):[],
   votes:phase==='reveal'?[1,2,3].map(n=>list.filter(v=>v.answer===n).length):[]}
@@ -143,7 +143,7 @@ function renderHost(){
  const me=players.get(hostKey)
  const s=stateFor(me)
  if(phase==='lobby'){
-  screenLive('<small>Familjens nyårsquiz · Spelrum</small><div id="room">'+qr+
+  screenLive('<small>'+quizTitle+' · Spelrum</small><div id="room">'+qr+
   '<div><p>Skanna med mobilen</p><div class="pin">'+pin+'</div><p>eller välj Gå med och ange koden</p><button id="hostToggle" onclick="editHost()" class="'+(me?'chosen':'')+'">'+(me?'✓ '+safe(me.name)+' · Ändra':'+ Jag vill också spela')+'</button></div></div>'+
   '<div class="roster">'+(s.names.map(n=>'<span>'+safe(n)+'</span>').join('')||'Väntar på spelare …')+'</div>'+
   '<div class="row">'+[20,30,0].map(t=>btn(t?t+' sek':'Utan tid','duration='+t+';renderHost()',duration===t?'chosen':'')).join('')+'</div>'+
@@ -186,7 +186,7 @@ function drawGame(s,host){
  let html='<small>'+rounds[s.q>>2]+' · Fråga '+(s.q+1)+' av '+questions.length+'</small>'
  if(last||s.phase==='scores'){
   const winners=s.rank.filter(r=>r[1]===s.rank[0][1])
-  html='<small>'+(last?'✦ Gott nytt år! ✦':'Efter fråga '+(s.q+1))+'</small><h2>'+
+  html='<small>'+(last?(marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år! ✦'):'Efter fråga '+(s.q+1))+'</small><h2>'+
    (last?(winners.length>1?'Delad förstaplats!':safe(winners[0][0])+' vinner!'):'Poängställning')+'</h2><div class="scores">'+
    s.rank.map(([n,v])=>'<div><span>'+ (s.rank.findIndex(r=>r[1]===v)+1)+'. '+safe(n)+'</span><span>'+v+' p</span></div>').join('')+'</div>'
  }else{
@@ -209,8 +209,8 @@ function drawGame(s,host){
 let lastPin=''
 function joinForm(code=''){
  lastPin=code
- screenLive('<small>Familjens nyårsquiz</small><h2>Gå med i ett spel</h2><form onsubmit="joinGame(event)"><input aria-label="Spelkod" placeholder="Spelkod" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="'+code+'"><input aria-label="Smeknamn" placeholder="Smeknamn" maxlength="14" required value="'+safe(guestName||'')+'"><button class="primary">Gå med →</button></form><p class="muted">Använd samma wifi som spelledaren. PeerJS hjälper era enheter att få kontakt.</p>',false)
- leftBox.innerHTML=btn('← Tillbaka','history.replaceState(null,"",location.pathname);home()')
+ screenLive('<small>'+quizTitle+'</small><h2>Gå med i ett spel</h2><form onsubmit="joinGame(event)"><input aria-label="Spelkod" placeholder="Spelkod" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="'+code+'"><input aria-label="Smeknamn" placeholder="Smeknamn" maxlength="14" required value="'+safe(guestName||'')+'"><button class="primary">Gå med →</button></form><p class="muted">Använd samma wifi som spelledaren. PeerJS hjälper era enheter att få kontakt.</p>',false)
+ leftBox.innerHTML=btn('← Tillbaka','history.replaceState(null,"",location.pathname+location.search);home()')
 }
 function joinGame(e){
  e.preventDefault()
@@ -238,6 +238,10 @@ function joinGame(e){
    if(!s||!['lobby','ask','reveal','scores','final'].includes(s.phase)||
       !Number.isInteger(s.q)||!questions[s.q]||![s.count,s.score,s.answered,s.answer].every(Number.isInteger)||
       !Array.isArray(s.rank)||!s.rank.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&Number.isInteger(r[1])))return
+   if(marvel!==(s.marvel===true)){
+    setQuiz(s.marvel===true)
+    history.replaceState(null,'',location.pathname+(marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
+   }
    guestState=s
    if(s.phase==='lobby')screenLive('<small>Spelkod '+lastPin+'</small><h2>Du är med, '+safe(guestName)+'!</h2><p>'+s.count+' i rummet · Väntar på start …</p>')
    else drawGame(s,false)

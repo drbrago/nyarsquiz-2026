@@ -86,6 +86,12 @@ nav{top:1.5dvh}h2{font-size:5.6dvh}
 #hostToggle:not(.chosen){border-color:#ffce59;color:#ffce59}
 .live .answers.private .answer{outline:none;box-shadow:none;transform:none;border-color:#817cb5;background:#25225a;cursor:default;-webkit-tap-highlight-color:transparent}
 .live .answers.private .answer:focus-visible{outline:2px solid white}
+.switch{display:inline-block;text-decoration:none;padding:.65em 1em;border-radius:99px;background:#141333;border:2px solid #ffffff50}
+.films h1{text-transform:uppercase;letter-spacing:-.06em;font-style:italic;font-size:min(15vw,21vmin);text-shadow:0 .04em #e42d49,0 .08em #8a102d,0 .12em #180d32}
+.films h1 span{letter-spacing:.03em}
+.films .primary{background:#ffdf65;box-shadow:0 .2em #df3948}
+.films canvas{filter:hue-rotate(320deg)}
+.films .answer{overflow-wrap:anywhere}
 </style>
 <script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
 <dialog id="hostAlias" aria-labelledby="hostTitle">
@@ -135,8 +141,8 @@ const sources=[
 'https://www.kungahuset.se/arkiv/pressmeddelanden/2026-01-07-kungen-och-drottningen-firas-under-2026',
 'https://www.swedenabroad.se/sv/utlandsmyndigheter/polen-warszawa/aktuellt/val-2026/',
 'https://www.svt.se/kontakt/julkalendern-och-luckoppningen']
-const rounds=['Scen & skärm','Heja, heja!','Jorden runt','Hemma i Sverige']
-const questions=[
+const yearRounds=['Scen & skärm','Heja, heja!','Jorden runt','Hemma i Sverige']
+const yearQuiz=[
 ['Vem vann Melodifestivalen 2026?','Zara Larsson|Felicia|Molly Sandén',2,'Felicia tog hem segern med låten My System.',0],
 ['Vilken film vann en Oscar för bästa animerade långfilm?','KPop Demon Hunters|Zootropolis 2|Elio',1,'KPop Demon Hunters vann på Oscarsgalan i mars.',2],
 ['Pokémon fyllde jämnt i år. Hur många ljus behövdes på tårtan?','10|20|30',3,'De första spelen kom ut i Japan 1996.',3],
@@ -153,6 +159,35 @@ const questions=[
 ['Ebba Andersson tog OS-guld på skidor. Hur lång var damernas längsta sträcka?','En mil|Tre mil|Fem mil',3,'Ebba vann den första femmilen för damer i OS.',4],
 ['Vilken månad gick Sverige till riksdagsval?','September|Oktober|November',1,'Valdagen var söndagen den 13 september.',12],
 ['I årets julkalender råkade Per flyga till Nordpolen. Vad åkte han i?','En luftballong|En släde|Ett flygplan',2,'I Den ofrivillige tomten försökte Per bara flytta släden.',13]]
+const filmRounds=['På bio','Prylar & krafter','Vart ska vi?','Detaljjakten']
+const filmQuiz=[
+['Vilken film drog i gång Marvels filmuniversum, MCU, år 2008?','Thor|Iron Man|The Avengers',2,'Iron Man kom först. Thor följde 2011 och The Avengers 2012.'],
+['Vad heter den första solofilmen med Tom Holland som Spider-Man?','Homecoming|Far From Home|No Way Home',1,'Homecoming kom 2017, året efter hans debut i Civil War.'],
+['Vilket ord saknas i filmtiteln Ant-Man and the …?','Bee|Hornet|Wasp',3,'Wasp betyder geting på engelska.'],
+['Vilken av filmerna utspelar sig till stor del under andra världskriget?','Black Widow|Captain America: The First Avenger|Captain Marvel',2,'I The First Avenger får vi följa Steve Rogers på 1940-talet.'],
+['Vilken metall är landet Wakanda känt för i Black Panther?','Vibranium|Titan|Adamantium',1,'Vibranium kan absorbera vibrationer och används i dräkten.',14],
+['Vad heter hammaren som ligger i en krater i den första Thor-filmen?','Gungnir|Stormbreaker|Mjölner',3,'Mjölner är hammaren. Gungnir är ett spjut och Stormbreaker en yxa.'],
+['Vilken sorts djur kan Scott Lang styra med sin hjälm i Ant-Man?','Bin|Myror|Spindlar',2,'En av de flygande myrorna får namnet Antony.'],
+['Hur många stenar behövs för att fylla alla platser i Infinity Gauntlet?','Sex|Fem|Sju',1,'En på varje finger och en på handryggen.',16],
+['I vilken stad öppnas portalen över Stark Tower i The Avengers?','London|Chicago|New York',3,'Tornet står på Manhattan, nära Grand Central Terminal.'],
+['På vilken kontinent ligger Wakanda?','Asien|Afrika|Sydamerika',2,'Wakanda är ett påhittat land i Afrika.'],
+['Vad heter regnbågsbron som leder till och från Asgård?','Bifrost|Yggdrasil|Heimdall',1,'Heimdall vaktar Bifrost. Yggdrasil är världsträdet.',15],
+['I vilket land ligger flygplatsen där hjältarna möts i Civil War?','Österrike|Sverige|Tyskland',3,'Det är flygplatsen Leipzig/Halle i Tyskland.',17],
+['Vad spelar Star-Lord upp sin musik på i början av Guardians of the Galaxy?','En mp3-spelare|En kassettspelare|En bärbar cd-spelare',2,'Han lyssnar på kassettbandet Awesome Mix Vol. 1.'],
+['Vem dyker upp i små gästroller i många av de tidiga Marvel-filmerna?','George Lucas|Steven Spielberg|Stan Lee',3,'Stan Lee var med och skapade bland andra Spider-Man och Hulken.'],
+['Vilken mat äter gänget i bonusscenen efter eftertexterna i The Avengers?','Shawarma|Pizza|Tacos',1,'De sitter runt ett bord på en shawarmarestaurang i New York.',18],
+['Vilken sten finns inuti den blå Tesserakten?','Tidsstenen|Rymdstenen|Kraftstenen',2,'Rymdstenen är blå och kan öppna portaler mellan platser.',16]]
+sources.push('https://share.marvel.com/comics/discover/896/klaw','https://www.youtube.com/watch?v=ERNmYRHxVi0','https://www.radiotimes.com/tv/sci-fi/avengers-endgame-thanos-infinity-stones-powers-explained/','https://mculocationscout.com/2020/09/01/leipzig-halle-airport-germany-mcu-location-scout/','https://www.imdb.com/title/tt0848228/crazycredits/?item=cz0021560')
+let marvel,questions,rounds,quizTitle
+function setQuiz(films){
+ marvel=films
+ questions=films?filmQuiz:yearQuiz
+ rounds=films?filmRounds:yearRounds
+ quizTitle=films?'Familjens Marvelquiz':'Familjens nyårsquiz'
+ document.title=films?'Marvelquiz • Familjens filmkväll':'Nyårsquiz • 2026'
+ document.documentElement.classList.toggle('films',films)
+}
+setQuiz(new URLSearchParams(location.search).get('quiz')==='marvel')
 const main=document.querySelector('main'),leftBox=document.querySelector('#left'),full=document.querySelector('#full')
 const tips=document.querySelector('#tips'),root=document.documentElement
 const activeFull=()=>document.fullscreenElement||document.webkitFullscreenElement
@@ -191,7 +226,7 @@ function show(state,html,back=''){
 mode=state;document.body.className=['home','end'].includes(mode)?'':'play'
 leftBox.innerHTML=back?btn('← &nbsp; Tillbaka',back):''
 main.innerHTML=html;scrollTo(0,0)}
-function home(){show('home',`<div class="eyebrow">✦ &nbsp; Familjens &nbsp; ✦</div><h1>Nyårsquiz<span>2026</span></h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+btn('Spela på en skärm','setup()'))}
+function home(){show('home',`<div class="eyebrow">✦ &nbsp; Familjens &nbsp; ✦</div><h1>${marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+btn('Spela på en skärm','setup()'));leftBox.innerHTML='<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a>'}
 function setup(n=count){count=n;show('setup',`<small>Före start</small><h2>Hur många lag är ni?</h2><div class="row">${names.map((_,j)=>btn(j+1,'setup('+(j+1)+')',count===j+1?'chosen':'')).join('')}</div>
 <div class="names">${teams().map((name,j)=>`<input maxlength="14" aria-label="Lag ${j+1}" onfocus="this.select()" oninput="names[${j}]=this.value" value="${safe(name)}" placeholder="Lag ${j+1}">`).join('')}</div>
 <p>Visa 1, 2 eller 3 fingrar samtidigt. Spelledaren visar svaret och ger varje lag som svarat rätt en poäng.</p>`+go('Starta quizet','start()'),'home()')}
@@ -201,7 +236,7 @@ function ask(reveal=false){
 const [q,a,k,f,u]=questions[i]
 show(reveal?'answer':'question',`<small>Runda ${1+(i>>2)} · ${rounds[i>>2]} &nbsp; / &nbsp; Fråga ${i+1} av 16</small><progress max="16" value="${i+1}"></progress><h2>${q}</h2>
 <div class="answers">${a.split('|').map((v,j)=>`<div class="answer ${reveal&&j+1===k?'right':''}"><b>${j+1}</b><div>${reveal&&k===j+1?'✓ ':''}${v}</div></div>`).join('')}</div>`+
-(reveal?`<p>${f} <a class="muted" href="${sources[u]}" target="_blank" rel="noopener" aria-label="Källa">↗</a></p><div class="muted">Vilka svarade rätt? Markera lagen för +1 poäng.</div><div class="row teams">${teams().map((name,j)=>btn((points[i][j]?'✓ ':'')+safe(name)+' · '+(score(j)+points[i][j]),'toggle('+j+')',points[i][j]?'chosen':'')).join('')}</div>`+go(i===15?'Visa resultat':i%4===3?'Poängställning':'Nästa fråga','next()'):
+(reveal?`<p>${f} ${sources[u]?'<a class="muted" href="'+sources[u]+'" target="_blank" rel="noopener" aria-label="Källa">↗</a>':''}</p><div class="muted">Vilka svarade rätt? Markera lagen för +1 poäng.</div><div class="row teams">${teams().map((name,j)=>btn((points[i][j]?'✓ ':'')+safe(name)+' · '+(score(j)+points[i][j]),'toggle('+j+')',points[i][j]?'chosen':'')).join('')}</div>`+go(i===15?'Visa resultat':i%4===3?'Poängställning':'Nästa fråga','next()'):
 '<p>Alla visar sitt svar på tre!</p>'+go('Visa rätt svar','ask(true)')),
 reveal?'ask()':i?'previous()':'setup()')}
 function toggle(j){points[i][j]^=1;ask(true)}
@@ -209,14 +244,14 @@ function previous(){i--;ask(true)}
 function next(){i++;if(i%4)ask();else board()}
 function board(){
 let rank=teams().map((n,j)=>[safe(n),score(j)]).sort((a,b)=>b[1]-a[1]),last=i===16,tie=rank.filter(x=>x[1]===rank[0][1]).length>1
-show(last?'end':'board',`<small>${last?'✦ Gott nytt år 2027! ✦':'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
+show(last?'end':'board',`<small>${last?(marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år 2027! ✦'):'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
 document.onkeydown=e=>{
 if(tips.open||document.querySelector('dialog[open]')||e.repeat||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
 if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary')?.click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
 if(e.key==='f')full.click()}
-</script><script src="live.js?v=host1"></script><script>
+</script><script src="live.js?v=films1"></script><script>
 if(typeof joinForm==='function'&&/^#\d{6}$/.test(location.hash)) joinForm(location.hash.slice(1))
 else home()
 </script></html>
