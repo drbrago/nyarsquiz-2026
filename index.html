@@ -92,6 +92,25 @@ nav{top:1.5dvh}h2{font-size:5.6dvh}
 .films .primary{background:#ffdf65;box-shadow:0 .2em #df3948}
 .films canvas{filter:hue-rotate(320deg)}
 .films .answer{overflow-wrap:anywhere}
+.bananas{display:grid;place-items:center;background:#125650;color:#ffdf60;border-radius:2vmin}
+body.racing{overflow:hidden;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.racing nav{display:none}
+.racing main{height:100dvh;min-height:0;padding:0;gap:0;overflow:hidden;background:#101b28}
+#city{position:static;z-index:auto;opacity:1;display:block;width:min(100vw,177.778dvh);height:auto;aspect-ratio:16/9;touch-action:none}
+#pad{width:min(78vw,52dvh);aspect-ratio:1;border:5px solid var(--car);border-radius:50%;display:grid;place-items:center;background:radial-gradient(#294052,#11202d);position:relative;touch-action:none;box-shadow:inset 0 0 0 1.4vmin #0a1620}
+#pad:before,#pad:after{content:'';position:absolute;background:#ffffff30;width:88%;height:2px}
+#pad:after{transform:rotate(90deg)}
+#stick{width:37%;aspect-ratio:1;border-radius:50%;background:var(--car);border:4px solid white;box-shadow:0 6px 0 #0009;z-index:1}
+#remote{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5vmin;text-align:center;padding:3vmin}
+#remote h2{color:var(--car);overflow-wrap:anywhere;max-width:85vw}
+#remote section{display:grid;gap:2vmin}
+#remote p{font-size:clamp(17px,4vmin,40px)}
+@media(orientation:landscape){#remote{flex-direction:row}#pad{width:min(45vw,78dvh)}#remote h2{max-width:40vw}}
+#raceTitle{font-size:min(15vw,19vmin);font-style:italic;letter-spacing:-.05em;color:#ffe356}
+#raceTitle span{color:#89ffda}
+#racePreview{position:static;z-index:auto;width:24vmin;height:15vmin}
+body:has(#raceTitle) main{gap:2vmin}
+body:has(#room) #driverHelp{font-size:.87em;max-width:46em}
 </style>
 <script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
 <dialog id="hostAlias" aria-labelledby="hostTitle">
@@ -226,7 +245,7 @@ function show(state,html,back=''){
 mode=state;document.body.className=['home','end'].includes(mode)?'':'play'
 leftBox.innerHTML=back?btn('← &nbsp; Tillbaka',back):''
 main.innerHTML=html;scrollTo(0,0)}
-function home(){show('home',`<div class="eyebrow">✦ &nbsp; Familjens &nbsp; ✦</div><h1>${marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+btn('Spela på en skärm','setup()'));leftBox.innerHTML='<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a>'}
+function home(){if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; Familjens &nbsp; ✦</div><h1>${marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a></div>');leftBox.innerHTML='<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a>'}
 function setup(n=count){count=n;show('setup',`<small>Före start</small><h2>Hur många lag är ni?</h2><div class="row">${names.map((_,j)=>btn(j+1,'setup('+(j+1)+')',count===j+1?'chosen':'')).join('')}</div>
 <div class="names">${teams().map((name,j)=>`<input maxlength="14" aria-label="Lag ${j+1}" onfocus="this.select()" oninput="names[${j}]=this.value" value="${safe(name)}" placeholder="Lag ${j+1}">`).join('')}</div>
 <p>Visa 1, 2 eller 3 fingrar samtidigt. Spelledaren visar svaret och ger varje lag som svarat rätt en poäng.</p>`+go('Starta quizet','start()'),'home()')}
@@ -246,12 +265,13 @@ function board(){
 let rank=teams().map((n,j)=>[safe(n),score(j)]).sort((a,b)=>b[1]-a[1]),last=i===16,tie=rank.filter(x=>x[1]===rank[0][1]).length>1
 show(last?'end':'board',`<small>${last?(marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år 2027! ✦'):'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
 document.onkeydown=e=>{
+if(document.body.classList.contains("racing"))return
 if(tips.open||document.querySelector('dialog[open]')||e.repeat||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
 if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary')?.click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
 if(e.key==='f')full.click()}
-</script><script src="live.js?v=films1"></script><script>
+</script><script src="live.js?v=race1"></script><script src="race.js?v=1"></script><script>
 if(typeof joinForm==='function'&&/^#\d{6}$/.test(location.hash)) joinForm(location.hash.slice(1))
 else home()
 </script></html>

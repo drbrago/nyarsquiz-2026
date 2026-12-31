@@ -56,6 +56,7 @@ function leaveRoom(){
  location.reload()
 }
 function problem(message,guest=false){
+ if(typeof stopControls==="function")stopControls()
  clearTimeout(joinTimeout)
  const old=peer
  peer=null
@@ -87,7 +88,7 @@ function hostGame(){
   if(p!==peer)return
   clearTimeout(joinTimeout)
   const code=qrcode(0,'M')
-  code.addData(location.origin+location.pathname+(marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
+  code.addData(location.origin+location.pathname+(raceMode?'?spel=banan#':marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
   code.make()
   qr=code.createSvgTag({scalable:true,margin:8,cellSize:2})
   renderHost()
@@ -113,6 +114,8 @@ function hostGame(){
     players.set(m.token,user)
     prev?.close()
     broadcast()
+   }else if(user&&user.conn===c&&m.type==='drive'&&phase==='race'&&m.game===gameId){
+    steer(user,m.x,m.y)
    }else if(user&&user.conn===c&&m.type==='answer'&&phase==='ask'&&m.q===question&&m.game===gameId){
     recordAnswer(user,m.choice)
    }
@@ -130,7 +133,7 @@ function hostGame(){
 }
 function stateFor(user){
  const list=[...players.values()]
- return {marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
+ return {race:raceMode,driver:list.indexOf(user),marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
   count:list.length,answered:list.filter(v=>v.answer).length,answer:user?.answer||0,score:user?.score||0,
   names:list.map(v=>v.name),rank:['scores','final'].includes(phase)?list.map(v=>[v.name,v.score]).sort((a,b)=>b[1]-a[1]):[],
   votes:phase==='reveal'?[1,2,3].map(n=>list.filter(v=>v.answer===n).length):[]}
@@ -140,14 +143,15 @@ function broadcast(){
  renderHost()
 }
 function renderHost(){
+ if(raceMode&&phase!=='lobby')return raceScreen(stateFor(players.get(hostKey)),true)
  const me=players.get(hostKey)
  const s=stateFor(me)
  if(phase==='lobby'){
   screenLive('<small>'+quizTitle+' · Spelrum</small><div id="room">'+qr+
   '<div><p>Skanna med mobilen</p><div class="pin">'+pin+'</div><p>eller välj Gå med och ange koden</p><button id="hostToggle" onclick="editHost()" class="'+(me?'chosen':'')+'">'+(me?'✓ '+safe(me.name)+' · Ändra':'+ Jag vill också spela')+'</button></div></div>'+
   '<div class="roster">'+(s.names.map(n=>'<span>'+safe(n)+'</span>').join('')||'Väntar på spelare …')+'</div>'+
-  '<div class="row">'+[20,30,0].map(t=>btn(t?t+' sek':'Utan tid','duration='+t+';renderHost()',duration===t?'chosen':'')).join('')+'</div>'+
-  '<button class="primary" onclick="beginLive()" '+(s.count?'':'disabled')+'>Starta quizet · '+s.count+'/'+(me?13:12)+'</button>'+
+  (raceMode?'<p id="driverHelp">Samla flest bananer på 30 sekunder! Styr med mobilen. Värden kan använda piltangenterna eller dra på kartan.</p>':'<div class="row">'+[20,30,0].map(t=>btn(t?t+' sek':'Utan tid','duration='+t+';renderHost()',duration===t?'chosen':'')).join('')+'</div>')+
+  '<button class="primary"  onclick="beginLive()" '+(s.count?'':'disabled')+'>Starta '+(raceMode?'racet':'quizet')+' · '+s.count+'/'+(me?13:12)+'</button>'+
   '<p class="muted">Låt den här skärmen vara öppen. Anslut via samma wifi. Använd smeknamn.</p>')
  }else drawGame(s,true)
 }
@@ -155,6 +159,7 @@ function beginLive(){
  if(!players.size||phase!=='lobby')return
  gameId++;question=0
  for(const v of players.values())v.score=0
+ if(raceMode)return startRace()
  askLive()
 }
 function askLive(){
@@ -235,15 +240,23 @@ function joinGame(e){
    if(peer!==p)return
    clearTimeout(joinTimeout)
    if(s?.error)return problem(String(s.error),true)
-   if(!s||!['lobby','ask','reveal','scores','final'].includes(s.phase)||
+   if(!s||!['lobby','race','ask','reveal','scores','final'].includes(s.phase)||
       !Number.isInteger(s.q)||!questions[s.q]||![s.count,s.score,s.answered,s.answer].every(Number.isInteger)||
       !Array.isArray(s.rank)||!s.rank.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&Number.isInteger(r[1])))return
-   if(marvel!==(s.marvel===true)){
+   if(s.phase==='race'&&!s.race)return
+   if(raceMode!==(s.race===true)){
+    raceMode=s.race===true
+    if(raceMode){quizTitle=document.title='Bananracet';document.documentElement.classList.remove('films')}
+    else setQuiz(s.marvel===true)
+    history.replaceState(null,'',location.pathname+(raceMode?'?spel=banan#':s.marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
+   }
+   if(!raceMode&&marvel!==(s.marvel===true)){
     setQuiz(s.marvel===true)
     history.replaceState(null,'',location.pathname+(marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
    }
    guestState=s
    if(s.phase==='lobby')screenLive('<small>Spelkod '+lastPin+'</small><h2>Du är med, '+safe(guestName)+'!</h2><p>'+s.count+' i rummet · Väntar på start …</p>')
+   else if(raceMode)raceScreen(s,false)
    else drawGame(s,false)
   })
   c.on('close',()=>{if(peer===p)problem('Kontakten bröts',true)})
