@@ -2,6 +2,46 @@
 const roomKey=pin=>'nyq26-se-'+pin
 const options={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}}
 const players=new Map()
+const hostKey=Symbol('host')
+const aliasBox=document.querySelector('#hostAlias')
+function editHost(){
+ const me=players.get(hostKey)
+ aliasBox.querySelector('input').value=me?.name||''
+ aliasBox.querySelector('output').textContent=''
+ aliasBox.querySelector('#hostOut').hidden=!me
+ aliasBox.showModal()
+ aliasBox.querySelector('input').select()
+}
+function saveHost(e){
+ e.preventDefault()
+ if(phase!=='lobby')return
+ const name=aliasBox.querySelector('input').value.trim()
+ const error=aliasBox.querySelector('output')
+ if(!name){error.textContent='Skriv ett alias.';return}
+ if([...players].some(([key,v])=>key!==hostKey&&v.name.toLowerCase()===name.toLowerCase())){
+  error.textContent='Namnet är upptaget. Välj ett annat.'
+  return
+ }
+ players.set(hostKey,{name,score:0,answer:0})
+ aliasBox.close()
+ broadcast()
+}
+function removeHost(){
+ players.delete(hostKey)
+ aliasBox.close()
+ broadcast()
+}
+function recordAnswer(user,choice){
+ if(phase!=='ask'||!user||user.answer||![1,2,3].includes(choice))return
+ if(endTime&&Date.now()>=endTime){revealLive();return}
+ user.answer=choice
+ if([...players.values()].every(v=>v.answer))revealLive()
+ else broadcast()
+}
+function hostVote(n){recordAnswer(players.get(hostKey),n)}
+document.addEventListener('keydown',e=>{
+ if(!e.repeat&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&/^[123]$/.test(e.key)&&!document.querySelector('dialog[open]'))hostVote(Number(e.key))
+})
 let peer,channel,pin,qr,phase='lobby',question=0,endTime=0,duration=30,gameId=0
 let timeout,clockTimer,joinTimeout,guestState,guestName,guestToken
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
@@ -63,7 +103,7 @@ function hostGame(){
     const known=players.get(m.token)
     if(!known){
      if(phase!=='lobby')return c.send({error:'Spelet har redan börjat'})
-     if(players.size>=12)return c.send({error:'Rummet är fullt'})
+     if(players.size>=12+Number(players.has(hostKey)))return c.send({error:'Rummet är fullt'})
      if([...players.values()].some(v=>v.name.toLowerCase()===name.toLowerCase()))return c.send({error:'Namnet är upptaget. Välj ett annat.'})
     }
     clearTimeout(stop)
@@ -74,9 +114,7 @@ function hostGame(){
     prev?.close()
     broadcast()
    }else if(user&&user.conn===c&&m.type==='answer'&&phase==='ask'&&m.q===question&&m.game===gameId){
-    if(!user.answer&&[1,2,3].includes(m.choice)&&(!endTime||Date.now()<endTime))user.answer=m.choice
-    if([...players.values()].every(v=>v.answer))revealLive()
-    else broadcast()
+    recordAnswer(user,m.choice)
    }
   })
   const disconnect=()=>{
@@ -102,13 +140,14 @@ function broadcast(){
  renderHost()
 }
 function renderHost(){
- const s=stateFor()
+ const me=players.get(hostKey)
+ const s=stateFor(me)
  if(phase==='lobby'){
   screenLive('<small>Familjens nyårsquiz · Spelrum</small><div id="room">'+qr+
-  '<div><p>Skanna med mobilen</p><div class="pin">'+pin+'</div><p>eller välj Gå med och ange koden</p></div></div>'+
+  '<div><p>Skanna med mobilen</p><div class="pin">'+pin+'</div><p>eller välj Gå med och ange koden</p><button id="hostToggle" onclick="editHost()" class="'+(me?'chosen':'')+'">'+(me?'✓ '+safe(me.name)+' · Ändra':'+ Jag vill också spela')+'</button></div></div>'+
   '<div class="roster">'+(s.names.map(n=>'<span>'+safe(n)+'</span>').join('')||'Väntar på spelare …')+'</div>'+
   '<div class="row">'+[20,30,0].map(t=>btn(t?t+' sek':'Utan tid','duration='+t+';renderHost()',duration===t?'chosen':'')).join('')+'</div>'+
-  '<button class="primary" onclick="beginLive()" '+(s.count?'':'disabled')+'>Starta quizet · '+s.count+'/12</button>'+
+  '<button class="primary" onclick="beginLive()" '+(s.count?'':'disabled')+'>Starta quizet · '+s.count+'/'+(me?13:12)+'</button>'+
   '<p class="muted">Låt den här skärmen vara öppen. Anslut via samma wifi. Använd smeknamn.</p>')
  }else drawGame(s,true)
 }
@@ -136,13 +175,14 @@ function nextLive(){
  if(phase==='reveal'){phase=question===questions.length-1?'final':'scores';broadcast()}
  else if(phase==='scores'){question++;askLive()}
  else if(phase==='final'){
-  for(const [key,v] of players)if(!v.conn?.open)players.delete(key)
+  for(const [key,v] of players)if(key!==hostKey&&!v.conn?.open)players.delete(key)
   phase='lobby';broadcast()
  }
 }
 function drawGame(s,host){
  clearInterval(clockTimer)
  const [q,a,k,f]=questions[s.q],open=s.phase==='ask',last=s.phase==='final'
+ const me=host&&players.get(hostKey)
  let html='<small>'+rounds[s.q>>2]+' · Fråga '+(s.q+1)+' av '+questions.length+'</small>'
  if(last||s.phase==='scores'){
   const winners=s.rank.filter(r=>r[1]===s.rank[0][1])
@@ -150,15 +190,15 @@ function drawGame(s,host){
    (last?(winners.length>1?'Delad förstaplats!':safe(winners[0][0])+' vinner!'):'Poängställning')+'</h2><div class="scores">'+
    s.rank.map(([n,v])=>'<div><span>'+ (s.rank.findIndex(r=>r[1]===v)+1)+'. '+safe(n)+'</span><span>'+v+' p</span></div>').join('')+'</div>'
  }else{
-  html+='<h2>'+q+'</h2><div class="answers">'+a.split('|').map((v,j)=>{
+  html+='<h2>'+q+'</h2><div class="answers'+(me&&open?' private':'')+'">'+a.split('|').map((v,j)=>{
    const n=j+1,correct=!open&&n===k
-   return '<button class="answer '+(correct?'right':s.answer===n?'picked':'')+'" '+(host||!open||s.answer?'disabled':'onclick="vote('+n+')"')+'><b>'+n+'</b><span>'+(correct?'✓ ':'')+v+'</span>'+(!open&&host?'<span class="muted">'+s.votes[j]+' svar</span>':'')+'</button>'
+   return '<button class="answer '+(correct?'right':!host&&s.answer===n?'picked':'')+'" '+((host&&!me)||!open||s.answer?'disabled':'onclick="'+(host?'hostVote':'vote')+'('+n+')"')+'><b>'+n+'</b><span>'+(correct?'✓ ':'')+v+'</span>'+(!open&&host?'<span class="muted">'+s.votes[j]+' svar</span>':'')+'</button>'
   }).join('')+'</div>'
-  if(open)html+='<p><strong id="clock"></strong> '+(host?s.answered+' av '+s.count+' har svarat':s.answer?'Svar mottaget ✓':'Tryck på ditt svar')+'</p>'
-  else html+='<p>'+(host?'':'<strong>'+(s.answer===k?'Rätt! +1 poäng':s.answer?'Fel svar':'Inget svar')+'</strong> · '+s.score+' p</p><p>')+f+'</p>'
+  if(open)html+='<p><strong id="clock"></strong> '+(host?(me?safe(me.name)+(s.answer?' · Svar mottaget ✓ · ':' · Välj 1, 2 eller 3 · '):'')+s.answered+' av '+s.count+' har svarat':s.answer?'Svar mottaget ✓':'Tryck på ditt svar')+'</p>'
+  else html+='<p>'+(host&&!me?'':(me?safe(me.name)+' · ':'')+'<strong>'+(s.answer===k?'Rätt! +1 poäng':s.answer?'Fel svar':'Inget svar')+'</strong> · '+s.score+' p</p><p>')+f+'</p>'
  }
- if(host)html+=open?btn('Visa rätt svar','revealLive()','primary'):go(last?'Till lobbyn':s.phase==='scores'?'Nästa fråga':s.q===questions.length-1?'Visa vinnaren':'Poängställning','nextLive()')
- else html+='<p class="muted">'+safe(guestName)+' · '+s.score+' p</p>'
+ if(host&&!(open&&me&&!s.answer))html+=open?btn('Visa rätt svar','revealLive()','primary'):go(last?'Till lobbyn':s.phase==='scores'?'Nästa fråga':s.q===questions.length-1?'Visa vinnaren':'Poängställning','nextLive()')
+ else if(!host)html+='<p class="muted">'+safe(guestName)+' · '+s.score+' p</p>'
  screenLive(html)
  if(open&&s.remaining!==null){
   const until=Date.now()+s.remaining,node=document.querySelector('#clock')

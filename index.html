@@ -76,8 +76,26 @@ nav{top:1.5dvh}h2{font-size:5.6dvh}
 .live .answer{min-height:21dvh}
 .live .scores{display:grid;grid-template-columns:repeat(2,1fr);width:min(95%,46em)}
 }
+
+#hostAlias form{width:min(68vw,21em)}
+#hostAlias input{font-size:max(16px,1em)}
+#hostAlias h2{font-size:1.55em}
+#hostAlias output{color:#ffb1b1}
+#hostAlias output:empty{display:none}
+#hostToggle{margin-top:.65em;padding:.45em .85em}
+#hostToggle:not(.chosen){border-color:#ffce59;color:#ffce59}
+.live .answers.private .answer{outline:none;box-shadow:none;transform:none;border-color:#817cb5;background:#25225a;cursor:default;-webkit-tap-highlight-color:transparent}
+.live .answers.private .answer:focus-visible{outline:2px solid white}
 </style>
 <script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
+<dialog id="hostAlias" aria-labelledby="hostTitle">
+<form onsubmit="saveHost(event)">
+<h2 id="hostTitle">Spela som spelledare</h2>
+<input autofocus required maxlength="14" placeholder="Ditt alias" aria-label="Ditt alias" autocomplete="off">
+<output aria-live="polite"></output>
+<button class="chosen">Jag är med!</button>
+<div class="row"><button type="button" onclick="aliasBox.close()">Avbryt</button><button type="button" id="hostOut" onclick="removeHost()">Bara spelledare</button></div>
+</form></dialog>
 <dialog id="tips" aria-labelledby="tipsTitle"><h2 id="tipsTitle">Helskärm</h2><p></p><form method="dialog"><button autofocus>Stäng</button></form></dialog>
 <script>
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
@@ -198,7 +216,7 @@ if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary')?.click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
 if(e.key==='f')full.click()}
-</script><script src="live.js"></script><script>
+</script><script src="live.js?v=host1"></script><script>
 if(typeof joinForm==='function'&&/^#\d{6}$/.test(location.hash)) joinForm(location.hash.slice(1))
 else home()
 </script></html>
