@@ -88,7 +88,7 @@ function hostGame(){
   if(p!==peer)return
   clearTimeout(joinTimeout)
   const code=qrcode(0,'M')
-  code.addData(location.origin+location.pathname+(raceMode?'?spel=banan#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
+  code.addData(location.origin+location.pathname+(raceMode?'?spel=banan#':gorilla?'?quiz=gorilla#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
   code.make()
   qr=code.createSvgTag({scalable:true,margin:8,cellSize:2})
   renderHost()
@@ -133,7 +133,7 @@ function hostGame(){
 }
 function stateFor(user){
  const list=[...players.values()]
- return {expert,race:raceMode,driver:list.indexOf(user),marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
+ return {gorilla,expert,race:raceMode,driver:list.indexOf(user),marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
   count:list.length,answered:list.filter(v=>v.answer).length,answer:user?.answer||0,score:user?.score||0,
   names:list.map(v=>v.name),rank:['scores','final'].includes(phase)?list.map(v=>[v.name,v.score]).sort((a,b)=>b[1]-a[1]):[],
   votes:phase==='reveal'?[1,2,3].map(n=>list.filter(v=>v.answer===n).length):[]}
@@ -191,7 +191,7 @@ function drawGame(s,host){
  let html='<small>'+rounds[s.q>>2]+' · Fråga '+(s.q+1)+' av '+questions.length+'</small>'
  if(last||s.phase==='scores'){
   const winners=s.rank.filter(r=>r[1]===s.rank[0][1])
-  html='<small>'+(last?(marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år! ✦'):'Efter fråga '+(s.q+1))+'</small><h2>'+
+  html='<small>'+(last?(gorilla?'✦ Gorilla Tag · Final ✦':marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år! ✦'):'Efter fråga '+(s.q+1))+'</small><h2>'+
    (last?(winners.length>1?'Delad förstaplats!':safe(winners[0][0])+' vinner!'):'Poängställning')+'</h2><div class="scores">'+
    s.rank.map(([n,v])=>'<div><span>'+ (s.rank.findIndex(r=>r[1]===v)+1)+'. '+safe(n)+'</span><span>'+v+' p</span></div>').join('')+'</div>'
  }else{
@@ -244,12 +244,13 @@ function joinGame(e){
       !Number.isInteger(s.q)||!questions[s.q]||![s.count,s.score,s.answered,s.answer].every(Number.isInteger)||
       !Array.isArray(s.rank)||!s.rank.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&Number.isInteger(r[1])))return
    if(s.phase==='race'&&!s.race)return
+   const tag=s.gorilla===true&&!s.marvel
    const hard=s.expert===true&&s.marvel===true
-   if(raceMode!==(s.race===true)||(!s.race&&(marvel!==(s.marvel===true)||expert!==hard))){
+   if(raceMode!==(s.race===true)||(!s.race&&(marvel!==(s.marvel===true)||expert!==hard||gorilla!==tag))){
     raceMode=s.race===true
-    if(raceMode){quizTitle=document.title='Bananracet';document.documentElement.classList.remove('films','expert')}
-    else setQuiz(s.marvel===true,hard)
-    history.replaceState(null,'',location.pathname+(raceMode?'?spel=banan#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
+    if(raceMode){quizTitle=document.title='Bananracet';document.documentElement.classList.remove('films','expert','jungle')}
+    else setQuiz(s.marvel===true,hard,tag)
+    history.replaceState(null,'',location.pathname+(raceMode?'?spel=banan#':gorilla?'?quiz=gorilla#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
    }
    guestState=s
    if(s.phase==='lobby')screenLive('<small>Spelkod '+lastPin+'</small><h2>Du är med, '+safe(guestName)+'!</h2><p>'+s.count+' i rummet · Väntar på start …</p>')

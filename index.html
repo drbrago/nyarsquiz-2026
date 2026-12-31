@@ -131,8 +131,16 @@ nav:has(.hardLink) .switch,nav:has(.hardLink) button{padding:.75em .58em}
 .expert main:has(.visual){padding:12dvh 3vw 4dvh;gap:1.6dvh}
 .visual h2{font-size:4.7dvh}.clue{width:45dvh}
 }
+.tagLink{background:#b3fa63;color:#153a33;border-radius:2vmin}
+.jungle h1{font-size:min(17vw,21vmin);text-transform:uppercase;letter-spacing:-.06em;text-shadow:0 .05em #ee8b31,0 .09em #863f35,0 .13em #182237}
+.jungle h1 span{color:#bcfa58}
+.jungle .primary{background:#bef76b;box-shadow:0 .21em #449648}
+.jungle .clue{box-shadow:.6vmin .6vmin #4dc379}
+.jungle .eyebrow,.jungle small{color:#caff90}
+.jungle body>canvas{filter:hue-rotate(-79deg)}
+@media(orientation:portrait){body:not(.live) main:has(h1) .row:last-child{font-size:.84em}}
 </style>
-<script src="expert.js?v=1"></script><script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
+<script src="gorilla.js?v=1"></script><script src="expert.js?v=tag1"></script><script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
 <dialog id="hostAlias" aria-labelledby="hostTitle">
 <form onsubmit="saveHost(event)">
 <h2 id="hostTitle">Spela som spelledare</h2>
@@ -217,19 +225,21 @@ const filmQuiz=[
 ['Vilken mat äter gänget i bonusscenen efter eftertexterna i The Avengers?','Shawarma|Pizza|Tacos',1,'De sitter runt ett bord på en shawarmarestaurang i New York.',18],
 ['Vilken sten finns inuti den blå Tesserakten?','Tidsstenen|Rymdstenen|Kraftstenen',2,'Rymdstenen är blå och kan öppna portaler mellan platser.',16]]
 sources.push('https://share.marvel.com/comics/discover/896/klaw','https://www.youtube.com/watch?v=ERNmYRHxVi0','https://www.radiotimes.com/tv/sci-fi/avengers-endgame-thanos-infinity-stones-powers-explained/','https://mculocationscout.com/2020/09/01/leipzig-halle-airport-germany-mcu-location-scout/','https://www.imdb.com/title/tt0848228/crazycredits/?item=cz0021560')
-let expert,marvel,questions,rounds,quizTitle
-function setQuiz(films,hard=false){
+let gorilla,expert,marvel,questions,rounds,quizTitle
+function setQuiz(films,hard=false,tag=false){
+ gorilla=tag
+ document.documentElement.classList.toggle('jungle',tag)
  expert=films&&hard
- document.documentElement.classList.toggle("expert",expert)
+ document.documentElement.classList.toggle("expert",expert||gorilla)
  marvel=films
- questions=expert?expertQuiz:films?filmQuiz:yearQuiz
- rounds=expert?expertRounds:films?filmRounds:yearRounds
- quizTitle=expert?'Marvelquiz · Expert':films?'Familjens Marvelquiz':'Familjens nyårsquiz'
- document.title=expert?quizTitle:films?'Marvelquiz • Familjens filmkväll':'Nyårsquiz • 2026'
+ questions=gorilla?tagQuiz:expert?expertQuiz:films?filmQuiz:yearQuiz
+ rounds=gorilla?tagRounds:expert?expertRounds:films?filmRounds:yearRounds
+ quizTitle=gorilla?'Gorilla Tag-quiz':expert?'Marvelquiz · Expert':films?'Familjens Marvelquiz':'Familjens nyårsquiz'
+ document.title=gorilla?quizTitle:expert?quizTitle:films?'Marvelquiz • Familjens filmkväll':'Nyårsquiz • 2026'
  document.documentElement.classList.toggle('films',films)
 }
 const pack=new URLSearchParams(location.search).get('quiz')
-setQuiz(pack==='marvel'||pack==='expert',pack==='expert')
+setQuiz(pack==='marvel'||pack==='expert',pack==='expert',pack==='gorilla')
 const main=document.querySelector('main'),leftBox=document.querySelector('#left'),full=document.querySelector('#full')
 const tips=document.querySelector('#tips'),root=document.documentElement
 const activeFull=()=>document.fullscreenElement||document.webkitFullscreenElement
@@ -268,7 +278,7 @@ function show(state,html,back=''){
 mode=state;document.body.className=['home','end'].includes(mode)?'':'play'
 leftBox.innerHTML=back?btn('← &nbsp; Tillbaka',back):''
 main.innerHTML=html;scrollTo(0,0)}
-function home(){if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; ${expert?"Bildquiz · 2008–2018":"Familjens"} &nbsp; ✦</div><h1>${expert?'Marvel<span>Expert</span>':marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a></div>');leftBox.innerHTML='<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a> <a class="switch hardLink" href="'+(expert?'?quiz=marvel':'?quiz=expert')+'">'+(expert?'Marvel · Original':'Marvel · Expert')+'</a>'}
+function home(){if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; ${gorilla?"Familjens bildquiz":expert?"Bildquiz · 2008–2018":"Familjens"} &nbsp; ✦</div><h1>${gorilla?'Gorilla<span>Tag</span>':expert?'Marvel<span>Expert</span>':marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a></div>');leftBox.innerHTML=(gorilla?'<a class="switch" href="?quiz=nyar">← Quizmenyn</a>':'<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a> <a class="switch hardLink" href="'+(expert?'?quiz=marvel':'?quiz=expert')+'">'+(expert?'Marvel · Original':'Marvel · Expert')+'</a>');if(!gorilla)main.querySelector('.row:last-child').insertAdjacentHTML('beforeend','<a class="switch tagLink" href="?quiz=gorilla">🌴 Gorilla Tag</a>')}
 function setup(n=count){count=n;show('setup',`<small>Före start</small><h2>Hur många lag är ni?</h2><div class="row">${names.map((_,j)=>btn(j+1,'setup('+(j+1)+')',count===j+1?'chosen':'')).join('')}</div>
 <div class="names">${teams().map((name,j)=>`<input maxlength="14" aria-label="Lag ${j+1}" onfocus="this.select()" oninput="names[${j}]=this.value" value="${safe(name)}" placeholder="Lag ${j+1}">`).join('')}</div>
 <p>Visa 1, 2 eller 3 fingrar samtidigt. Spelledaren visar svaret och ger varje lag som svarat rätt en poäng.</p>`+go('Starta quizet','start()'),'home()')}
@@ -286,7 +296,7 @@ function previous(){i--;ask(true)}
 function next(){i++;if(i%4)ask();else board()}
 function board(){
 let rank=teams().map((n,j)=>[safe(n),score(j)]).sort((a,b)=>b[1]-a[1]),last=i===16,tie=rank.filter(x=>x[1]===rank[0][1]).length>1
-show(last?'end':'board',`<small>${last?(marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år 2027! ✦'):'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
+show(last?'end':'board',`<small>${last?(gorilla?'✦ Gorilla Tag · Final ✦':marvel?'✦ Marvelquiz · Final ✦':'✦ Gott nytt år 2027! ✦'):'Runda '+i/4+' av 4 klar'}</small><h2>${last?(count===1?'Ni fick '+rank[0][1]+' av 16 rätt!':tie?'Delad förstaplats!':rank[0][0]+' vinner!'):'Poängställning'}</h2><div style="background:#111036ed;padding:2vmin 4vmin;border-radius:3vmin;min-width:40vw">${rank.map(([n,s])=>`<div style="display:flex;justify-content:space-between;gap:2em;padding:.35em;color:${s===rank[0][1]?'#ffcd57':'white'}"><span>${n}</span><span>${s} p</span></div>`).join('')}</div>`+(last?go('Spela igen','setup()'):go(rounds[i/4],'ask()')),'previous()')}
 document.onkeydown=e=>{
 if(document.body.classList.contains("racing"))return
 if(tips.open||document.querySelector('dialog[open]')||e.repeat||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey)return
@@ -294,7 +304,7 @@ if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary')?.click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
 if(e.key==='f')full.click()}
-</script><script src="live.js?v=expert1"></script><script src="race.js?v=1"></script><script>
+</script><script src="live.js?v=tag1"></script><script src="race.js?v=1"></script><script>
 if(typeof joinForm==='function'&&/^#\d{6}$/.test(location.hash)) joinForm(location.hash.slice(1))
 else home()
 </script></html>

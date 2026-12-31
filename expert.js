@@ -57,5 +57,5 @@ const expertArt=(()=>{
 })()
 function promptHtml(n){
  const title='<h2>'+questions[n][0]+'</h2>'
- return expert?'<div class="visual">'+expertArt[n]+title+'</div>':title
+ return expert||gorilla?'<div class="visual">'+(gorilla?tagArt:expertArt)[n]+title+'</div>':title
 }
