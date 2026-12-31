@@ -232,10 +232,6 @@ function bindControls(el,local,game){
  el.onpointermove=move
  const reset=()=>{
   pointer=null;touchGuide=null;keys.clear();x=y=0
-  if(local){
-   const b=el.getBoundingClientRect(),scale=1280/b.width
-   touchGuide={x:(origin.x-b.left)*scale,y:(origin.y-b.top)*scale,dx:x,dy:y,r:36*scale}
-  }
   if(!local)el.firstElementChild.style.transform=''
   send()
  }

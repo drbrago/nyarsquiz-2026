@@ -139,6 +139,13 @@ nav:has(.hardLink) .switch,nav:has(.hardLink) button{padding:.75em .58em}
 .jungle .eyebrow,.jungle small{color:#caff90}
 .jungle body>canvas{filter:hue-rotate(-79deg)}
 @media(orientation:portrait){body:not(.live) main:has(h1) .row:last-child{font-size:.84em}}
+.flyLink{background:#176294;color:#fff;border-radius:2vmin;display:grid;place-items:center}
+#flightTitle{font-size:min(14vw,17vmin);color:#fffce2;font-style:italic;letter-spacing:-.05em;text-shadow:0 .04em #ff8a50,0 .09em #bb4144,0 .14em #213450}
+#flightTitle span{color:#ffdc59;font-size:.88em}
+#flightPreview{opacity:1;z-index:auto;position:static;width:42vmin;height:17vmin}
+main:has(#flightTitle){gap:2.3vmin}
+@media(orientation:landscape) and (max-height:560px){main:has(h1) .row:last-child{font-size:.92em}}
+@media(orientation:portrait){main:has(h1) .row:last-child{display:grid;grid-template-columns:1fr 1fr;width:min(92vw,30em)}}
 </style>
 <script src="gorilla.js?v=1"></script><script src="expert.js?v=tag1"></script><script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
 <dialog id="hostAlias" aria-labelledby="hostTitle">
@@ -278,7 +285,7 @@ function show(state,html,back=''){
 mode=state;document.body.className=['home','end'].includes(mode)?'':'play'
 leftBox.innerHTML=back?btn('← &nbsp; Tillbaka',back):''
 main.innerHTML=html;scrollTo(0,0)}
-function home(){if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; ${gorilla?"Familjens bildquiz":expert?"Bildquiz · 2008–2018":"Familjens"} &nbsp; ✦</div><h1>${gorilla?'Gorilla<span>Tag</span>':expert?'Marvel<span>Expert</span>':marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a></div>');leftBox.innerHTML=(gorilla?'<a class="switch" href="?quiz=nyar">← Quizmenyn</a>':'<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a> <a class="switch hardLink" href="'+(expert?'?quiz=marvel':'?quiz=expert')+'">'+(expert?'Marvel · Original':'Marvel · Expert')+'</a>');if(!gorilla)main.querySelector('.row:last-child').insertAdjacentHTML('beforeend','<a class="switch tagLink" href="?quiz=gorilla">🌴 Gorilla Tag</a>')}
+function home(){if(typeof flightMode!=='undefined'&&flightMode)return flightHome();if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; ${gorilla?"Familjens bildquiz":expert?"Bildquiz · 2008–2018":"Familjens"} &nbsp; ✦</div><h1>${gorilla?'Gorilla<span>Tag</span>':expert?'Marvel<span>Expert</span>':marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a><a class="switch flyLink" href="?spel=fallskarm">🪂 Fallskärm</a></div>');leftBox.innerHTML=(gorilla?'<a class="switch" href="?quiz=nyar">← Quizmenyn</a>':'<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a> <a class="switch hardLink" href="'+(expert?'?quiz=marvel':'?quiz=expert')+'">'+(expert?'Marvel · Original':'Marvel · Expert')+'</a>');if(!gorilla)main.querySelector('.row:last-child').insertAdjacentHTML('beforeend','<a class="switch tagLink" href="?quiz=gorilla">🌴 Gorilla Tag</a>')}
 function setup(n=count){count=n;show('setup',`<small>Före start</small><h2>Hur många lag är ni?</h2><div class="row">${names.map((_,j)=>btn(j+1,'setup('+(j+1)+')',count===j+1?'chosen':'')).join('')}</div>
 <div class="names">${teams().map((name,j)=>`<input maxlength="14" aria-label="Lag ${j+1}" onfocus="this.select()" oninput="names[${j}]=this.value" value="${safe(name)}" placeholder="Lag ${j+1}">`).join('')}</div>
 <p>Visa 1, 2 eller 3 fingrar samtidigt. Spelledaren visar svaret och ger varje lag som svarat rätt en poäng.</p>`+go('Starta quizet','start()'),'home()')}
@@ -304,7 +311,7 @@ if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary')?.click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
 if(e.key==='f')full.click()}
-</script><script src="live.js?v=tag1"></script><script src="race.js?v=1"></script><script>
+</script><script src="live.js?v=air1"></script><script src="race.js?v=air1"></script><script src="flight.js?v=1"></script><script>
 if(typeof joinForm==='function'&&/^#\d{6}$/.test(location.hash)) joinForm(location.hash.slice(1))
 else home()
 </script></html>

@@ -88,7 +88,7 @@ function hostGame(){
   if(p!==peer)return
   clearTimeout(joinTimeout)
   const code=qrcode(0,'M')
-  code.addData(location.origin+location.pathname+(raceMode?'?spel=banan#':gorilla?'?quiz=gorilla#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
+  code.addData(location.origin+location.pathname+(flightMode?'?spel=fallskarm#':raceMode?'?spel=banan#':gorilla?'?quiz=gorilla#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+pin)
   code.make()
   qr=code.createSvgTag({scalable:true,margin:8,cellSize:2})
   renderHost()
@@ -133,7 +133,7 @@ function hostGame(){
 }
 function stateFor(user){
  const list=[...players.values()]
- return {gorilla,expert,race:raceMode,driver:list.indexOf(user),marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
+ return {flight:flightMode,sky:flightMode?flightStatus(user):null,gorilla,expert,race:raceMode,driver:list.indexOf(user),marvel,phase,q:question,game:gameId,remaining:endTime?Math.max(0,endTime-Date.now()):null,
   count:list.length,answered:list.filter(v=>v.answer).length,answer:user?.answer||0,score:user?.score||0,
   names:list.map(v=>v.name),rank:['scores','final'].includes(phase)?list.map(v=>[v.name,v.score]).sort((a,b)=>b[1]-a[1]):[],
   votes:phase==='reveal'?[1,2,3].map(n=>list.filter(v=>v.answer===n).length):[]}
@@ -143,6 +143,7 @@ function broadcast(){
  renderHost()
 }
 function renderHost(){
+ if(flightMode&&phase!=='lobby')return flightScreen(stateFor(players.get(hostKey)),true)
  if(raceMode&&phase!=='lobby')return raceScreen(stateFor(players.get(hostKey)),true)
  const me=players.get(hostKey)
  const s=stateFor(me)
@@ -150,8 +151,8 @@ function renderHost(){
   screenLive('<small>'+quizTitle+' · Spelrum</small><div id="room">'+qr+
   '<div><p>Skanna med mobilen</p><div class="pin">'+pin+'</div><p>eller välj Gå med och ange koden</p><button id="hostToggle" onclick="editHost()" class="'+(me?'chosen':'')+'">'+(me?'✓ '+safe(me.name)+' · Ändra':'+ Jag vill också spela')+'</button></div></div>'+
   '<div class="roster">'+(s.names.map(n=>'<span>'+safe(n)+'</span>').join('')||'Väntar på spelare …')+'</div>'+
-  (raceMode?'<p id="driverHelp">Samla flest bananer på 30 sekunder! Styr med mobilen. Värden kan använda piltangenterna eller dra på kartan.</p>':'<div class="row">'+[20,30,0].map(t=>btn(t?t+' sek':'Utan tid','duration='+t+';renderHost()',duration===t?'chosen':'')).join('')+'</div>')+
-  '<button class="primary"  onclick="beginLive()" '+(s.count?'':'disabled')+'>Starta '+(raceMode?'racet':'quizet')+' · '+s.count+'/'+(me?13:12)+'</button>'+
+  (flightMode?'<p id="driverHelp">Alla hoppar automatiskt. Styr med mobilen och undvik fåglar och drönare. Värden styr med piltangenterna eller genom att dra på skärmen.</p>':raceMode?'<p id="driverHelp">Samla flest bananer på 30 sekunder! Styr med mobilen. Värden kan använda piltangenterna eller dra på kartan.</p>':'<div class="row">'+[20,30,0].map(t=>btn(t?t+' sek':'Utan tid','duration='+t+';renderHost()',duration===t?'chosen':'')).join('')+'</div>')+
+  '<button class="primary"  onclick="beginLive()" '+(s.count?'':'disabled')+'>Starta '+(flightMode?'hoppet':raceMode?'racet':'quizet')+' · '+s.count+'/'+(me?13:12)+'</button>'+
   '<p class="muted">Låt den här skärmen vara öppen. Anslut via samma wifi. Använd smeknamn.</p>')
  }else drawGame(s,true)
 }
@@ -159,6 +160,7 @@ function beginLive(){
  if(!players.size||phase!=='lobby')return
  gameId++;question=0
  for(const v of players.values())v.score=0
+ if(flightMode)return startFlight()
  if(raceMode)return startRace()
  askLive()
 }
@@ -246,14 +248,16 @@ function joinGame(e){
    if(s.phase==='race'&&!s.race)return
    const tag=s.gorilla===true&&!s.marvel
    const hard=s.expert===true&&s.marvel===true
-   if(raceMode!==(s.race===true)||(!s.race&&(marvel!==(s.marvel===true)||expert!==hard||gorilla!==tag))){
+   if(flightMode!==(s.flight===true)||raceMode!==(s.race===true)||(!s.race&&(marvel!==(s.marvel===true)||expert!==hard||gorilla!==tag))){
     raceMode=s.race===true
-    if(raceMode){quizTitle=document.title='Bananracet';document.documentElement.classList.remove('films','expert','jungle')}
+    flightMode=raceMode&&s.flight===true
+    if(raceMode){quizTitle=document.title=flightMode?'Fallskärm':'Bananracet';document.documentElement.classList.remove('films','expert','jungle')}
     else setQuiz(s.marvel===true,hard,tag)
-    history.replaceState(null,'',location.pathname+(raceMode?'?spel=banan#':gorilla?'?quiz=gorilla#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
+    history.replaceState(null,'',location.pathname+(flightMode?'?spel=fallskarm#':raceMode?'?spel=banan#':gorilla?'?quiz=gorilla#':expert?'?quiz=expert#':marvel?'?quiz=marvel#':'?quiz=nyar#')+lastPin)
    }
    guestState=s
    if(s.phase==='lobby')screenLive('<small>Spelkod '+lastPin+'</small><h2>Du är med, '+safe(guestName)+'!</h2><p>'+s.count+' i rummet · Väntar på start …</p>')
+   else if(flightMode)flightScreen(s,false)
    else if(raceMode)raceScreen(s,false)
    else drawGame(s,false)
   })
