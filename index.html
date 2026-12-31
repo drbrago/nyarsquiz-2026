@@ -111,8 +111,28 @@ body.racing{overflow:hidden;touch-action:none;overscroll-behavior:none;user-sele
 #racePreview{position:static;z-index:auto;width:24vmin;height:15vmin}
 body:has(#raceTitle) main{gap:2vmin}
 body:has(#room) #driverHelp{font-size:.87em;max-width:46em}
+.hardLink{color:#ffdc66;border-color:#ffc65399}
+.expert h1 span{font-size:.77em;color:#74f6e1;text-shadow:0 .04em #1999ad,0 .09em #372465}
+.visual{display:flex;align-items:center;text-align:left;gap:4vmin;width:min(92vw,155vmin)}
+.clue{flex:none;width:min(34vw,50vmin);height:auto;overflow:hidden;border:3px solid #fff4d6;border-radius:2vmin;box-shadow:.6vmin .6vmin #df4160}
+.visual h2{font-size:clamp(18px,4.7vmin,82px);text-wrap:balance}
+.expert main:has(.visual){gap:1.9vmin;padding:9dvh 4vw 4dvh}
+.expert .answer{min-height:14vmin;font-size:1.14em;gap:.8vmin;padding:1vmin}
+@media(orientation:portrait){
+.visual{flex-direction:column;text-align:center;gap:2.5vmin}
+.clue{width:min(72vw,37dvh)}
+.visual h2{font-size:clamp(18px,5.3vw,40px)}
+.expert .answer{min-height:8.6dvh;padding:.4em;font-size:1.03em}
+.expert main:has(.visual){gap:2.6vmin}
+nav:has(.hardLink){font-size:clamp(11px,3vw,16px);left:2vw;right:2vw}
+nav:has(.hardLink) .switch,nav:has(.hardLink) button{padding:.75em .58em}
+}
+@media(orientation:landscape) and (max-height:560px){
+.expert main:has(.visual){padding:12dvh 3vw 4dvh;gap:1.6dvh}
+.visual h2{font-size:4.7dvh}.clue{width:45dvh}
+}
 </style>
-<script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
+<script src="expert.js?v=1"></script><script src="peerjs.min.js"></script><script src="qrcode.js"></script><canvas></canvas><nav><div id="left"></div><button id="full">⛶ &nbsp; Helskärm</button></nav><main></main>
 <dialog id="hostAlias" aria-labelledby="hostTitle">
 <form onsubmit="saveHost(event)">
 <h2 id="hostTitle">Spela som spelledare</h2>
@@ -197,16 +217,19 @@ const filmQuiz=[
 ['Vilken mat äter gänget i bonusscenen efter eftertexterna i The Avengers?','Shawarma|Pizza|Tacos',1,'De sitter runt ett bord på en shawarmarestaurang i New York.',18],
 ['Vilken sten finns inuti den blå Tesserakten?','Tidsstenen|Rymdstenen|Kraftstenen',2,'Rymdstenen är blå och kan öppna portaler mellan platser.',16]]
 sources.push('https://share.marvel.com/comics/discover/896/klaw','https://www.youtube.com/watch?v=ERNmYRHxVi0','https://www.radiotimes.com/tv/sci-fi/avengers-endgame-thanos-infinity-stones-powers-explained/','https://mculocationscout.com/2020/09/01/leipzig-halle-airport-germany-mcu-location-scout/','https://www.imdb.com/title/tt0848228/crazycredits/?item=cz0021560')
-let marvel,questions,rounds,quizTitle
-function setQuiz(films){
+let expert,marvel,questions,rounds,quizTitle
+function setQuiz(films,hard=false){
+ expert=films&&hard
+ document.documentElement.classList.toggle("expert",expert)
  marvel=films
- questions=films?filmQuiz:yearQuiz
- rounds=films?filmRounds:yearRounds
- quizTitle=films?'Familjens Marvelquiz':'Familjens nyårsquiz'
- document.title=films?'Marvelquiz • Familjens filmkväll':'Nyårsquiz • 2026'
+ questions=expert?expertQuiz:films?filmQuiz:yearQuiz
+ rounds=expert?expertRounds:films?filmRounds:yearRounds
+ quizTitle=expert?'Marvelquiz · Expert':films?'Familjens Marvelquiz':'Familjens nyårsquiz'
+ document.title=expert?quizTitle:films?'Marvelquiz • Familjens filmkväll':'Nyårsquiz • 2026'
  document.documentElement.classList.toggle('films',films)
 }
-setQuiz(new URLSearchParams(location.search).get('quiz')==='marvel')
+const pack=new URLSearchParams(location.search).get('quiz')
+setQuiz(pack==='marvel'||pack==='expert',pack==='expert')
 const main=document.querySelector('main'),leftBox=document.querySelector('#left'),full=document.querySelector('#full')
 const tips=document.querySelector('#tips'),root=document.documentElement
 const activeFull=()=>document.fullscreenElement||document.webkitFullscreenElement
@@ -245,7 +268,7 @@ function show(state,html,back=''){
 mode=state;document.body.className=['home','end'].includes(mode)?'':'play'
 leftBox.innerHTML=back?btn('← &nbsp; Tillbaka',back):''
 main.innerHTML=html;scrollTo(0,0)}
-function home(){if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; Familjens &nbsp; ✦</div><h1>${marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a></div>');leftBox.innerHTML='<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a>'}
+function home(){if(typeof raceMode!=="undefined"&&raceMode)return raceHome();show('home',`<div class="eyebrow">✦ &nbsp; ${expert?"Bildquiz · 2008–2018":"Familjens"} &nbsp; ✦</div><h1>${expert?'Marvel<span>Expert</span>':marvel?'Marvel<span>Quiz</span>':'Nyårsquiz<span>2026</span>'}</h1><p>4 rundor &nbsp; • &nbsp; 16 frågor &nbsp; • &nbsp; Upp till 12 mobiler</p>`+ '<div class="row">'+btn('Starta rum','hostGame()','primary')+btn('Gå med','joinForm()','primary')+'</div>'+'<div class="row">'+btn('Spela på en skärm','setup()')+'<a class="switch bananas" href="?spel=banan">🍌 Bananracet</a></div>');leftBox.innerHTML='<a class="switch" href="'+(marvel?'?quiz=nyar':'?quiz=marvel')+'">'+(marvel?'Nyårsquiz':'Marvelquiz')+'</a> <a class="switch hardLink" href="'+(expert?'?quiz=marvel':'?quiz=expert')+'">'+(expert?'Marvel · Original':'Marvel · Expert')+'</a>'}
 function setup(n=count){count=n;show('setup',`<small>Före start</small><h2>Hur många lag är ni?</h2><div class="row">${names.map((_,j)=>btn(j+1,'setup('+(j+1)+')',count===j+1?'chosen':'')).join('')}</div>
 <div class="names">${teams().map((name,j)=>`<input maxlength="14" aria-label="Lag ${j+1}" onfocus="this.select()" oninput="names[${j}]=this.value" value="${safe(name)}" placeholder="Lag ${j+1}">`).join('')}</div>
 <p>Visa 1, 2 eller 3 fingrar samtidigt. Spelledaren visar svaret och ger varje lag som svarat rätt en poäng.</p>`+go('Starta quizet','start()'),'home()')}
@@ -253,7 +276,7 @@ function start(){names=names.map((s,j)=>s.trim()||'Lag '+(j+1));points=questions
 function score(j){return points.slice(0,i).reduce((a,p)=>a+p[j],0)}
 function ask(reveal=false){
 const [q,a,k,f,u]=questions[i]
-show(reveal?'answer':'question',`<small>Runda ${1+(i>>2)} · ${rounds[i>>2]} &nbsp; / &nbsp; Fråga ${i+1} av 16</small><progress max="16" value="${i+1}"></progress><h2>${q}</h2>
+show(reveal?'answer':'question',`<small>Runda ${1+(i>>2)} · ${rounds[i>>2]} &nbsp; / &nbsp; Fråga ${i+1} av 16</small><progress max="16" value="${i+1}"></progress>${promptHtml(i)}
 <div class="answers">${a.split('|').map((v,j)=>`<div class="answer ${reveal&&j+1===k?'right':''}"><b>${j+1}</b><div>${reveal&&k===j+1?'✓ ':''}${v}</div></div>`).join('')}</div>`+
 (reveal?`<p>${f} ${sources[u]?'<a class="muted" href="'+sources[u]+'" target="_blank" rel="noopener" aria-label="Källa">↗</a>':''}</p><div class="muted">Vilka svarade rätt? Markera lagen för +1 poäng.</div><div class="row teams">${teams().map((name,j)=>btn((points[i][j]?'✓ ':'')+safe(name)+' · '+(score(j)+points[i][j]),'toggle('+j+')',points[i][j]?'chosen':'')).join('')}</div>`+go(i===15?'Visa resultat':i%4===3?'Poängställning':'Nästa fråga','next()'):
 '<p>Alla visar sitt svar på tre!</p>'+go('Visa rätt svar','ask(true)')),
@@ -271,7 +294,7 @@ if(mode==='answer'&&/^[1-6]$/.test(e.key)&&+e.key<=count)toggle(+e.key-1)
 if(e.key==='ArrowRight'||e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();main.querySelector('.primary')?.click()}
 if(e.key==='ArrowLeft')leftBox.querySelector('button')?.click()
 if(e.key==='f')full.click()}
-</script><script src="live.js?v=race1"></script><script src="race.js?v=1"></script><script>
+</script><script src="live.js?v=expert1"></script><script src="race.js?v=1"></script><script>
 if(typeof joinForm==='function'&&/^#\d{6}$/.test(location.hash)) joinForm(location.hash.slice(1))
 else home()
 </script></html>
