@@ -20,7 +20,35 @@ const tagQuiz=[
  ['Vilket smeknamn använder spelets skapare Kerestell Smith?','Echo|Frost|Lemming',3,'Lemming var ensam utvecklare när han började bygga Gorilla Tag.'],
  ['Vilket år kom Gorilla Tag först till Steam och App Lab?','2019|2021|2023',2,'Spelet kom ut i en tidig version 2021. Två år senare firade det tvåårskalas!']
 ]
-const tagArt=(()=>{
+// Historic questions use the rules of the named updates.
+// https://www.gorillatagvr.com/message-board/flying-monkes
+// https://www.gorillatagvr.com/message-board/april-showers
+// https://www.gorillatagvr.com/message-board/basement-update
+// https://www.gorillatagvr.com/post/monke-blocks-is-back
+// https://www.gorillatagvr.com/post/bringing-back-old-items
+// https://www.gorillatagvr.com/post/sweethearts-pack-announce
+// https://www.anotheraxiom.com/news-posts/gorilla-tag-comes-to-the-meta-quest-store
+// https://www.esrb.org/blog/a-parents-guide-to-gorilla-tag/
+const proRounds=['Kartminne','Taktiksnack','Monke Blocks 2024','För veteraner']
+const proQuiz=[
+ ['Du kramar en trädstam med båda händerna och drar dig upp i små ryck. Vad kallas tekniken?','Wall running|Branching|Pinch climbing',3,'Vid pinch climbing klämmer du om stammen. Branching är att ta sig från gren till gren.'],
+ ['I vilken uppdatering öppnades den luriga labyrinten på en spelplan?','Basement Update|April Showers|Flying Monkes',1,'I Basement fick spelarna utforska en labyrint i miniatyr.'],
+ ['Vad kunde du glidflyga med när Flying Monkes släpptes?','Pappersflygplan|Stora löv|Drakar',2,'Med Leaf Gliders kunde du sväva över trädtopparna.'],
+ ['Vilken äldre karta kom tillfälligt tillbaka i Rotating Map under April Showers?','Gamla Clouds|Gamla Mountains|Gamla Caves',3,'Under April Showers fick spelarna återvända till originalversionen av Caves.'],
+ ['I klassiska Hunt har tre jägare klarat sig. En av dem blir kullad. Vad händer?','Jakten fortsätter|Rundan tar slut|Alla får nya mål',2,'Rundan slutar när bara två jägare återstår.'],
+ ['Två spelare i Hunt har samma färg. Vilka två saker på klockan hjälper dig att skilja dem åt?','Namn och accessoarer|Poäng och namn|Avstånd och poäng',1,'Jaktklockan visar bland annat färg, spelarnamn och vad spelaren har på sig.'],
+ ['Din sista ballong spricker i klassiska Paintbrawl. Laget är kvar. Vad kan dina träffar göra nu?','Spräcka ballonger|Ge laget nya ballonger|Bromsa motståndare',3,'Du kan fortfarande sakta ner motståndarna så att dina lagkamrater lättare träffar dem.'],
+ ['Två spelare startar med alla ballonger i Paintbrawl. De förlorar tre sammanlagt. Hur många har de kvar ihop?','Två|Tre|Fem',2,'Varje spelare börjar med tre. Sex ballonger minus tre blir tre kvar.'],
+ ['I Monke Blocks 2024 vill du bära en hel stapel utan att hålla i den. Var fäster du bitarna?','På underarmarna|På ryggen|I bältet',1,'Varje underarm har en liten hylla där du kan sätta fast en stapel.'],
+ ['Var kunde du bygga i ett offentligt rum 2024 utan att andra kunde riva ditt bygge?','Shared Building Area|Scanning Station|Private Plot',3,'Du kunde ta en egen byggyta, en Private Plot, inne i det offentliga rummet.'],
+ ['Bara en kompis äger ett extra blockset. Hon lämnar rummet. Vad händer enligt reglerna från 2024?','Hela bygget försvinner|Ni får inga fler bitar ur setet|Setet blir kvar för alla',2,'För att hämta fler bitar måste minst en ägare av setet vara kvar i rummet.'],
+ ['Du vill spara fyra olika byggen samtidigt i Scanning Station från 2024. Hur många får inte plats?','Ett|Två|Inget',1,'Stationen hade tre platser för skanningar. Det fjärde bygget fick alltså inte plats.'],
+ ['Vilken karta var helt ny när spelet lanserades i den officiella Quest-butiken 2022?','Beach|Basement|Clouds',3,'Clouds var den nya kartan bland de sex som studion presenterade vid lanseringen.'],
+ ['Vilket par ingick i det gamla Early Access Supporter Pack?','Sunny Sunhat och Cupid’s Ring|Chrome Cowboy och Sunny Sunhat|Chrome Cowboy och Launch Day Hat',2,'Paketet innehöll båda hattarna och märket Early Access.'],
+ ['Vilken sak saknades i Sweetheart Pack när spelet fyllde två år?','Cupid’s Wings|Cupid’s Bow|Cupid’s Crown',3,'Paketet innehöll vingar, pilbåge, tyg och ring. Ingen krona!'],
+ ['Hatt, tröja och ringar ingick i Quest-lanseringspaketet 2022. Hur många Shiny Rocks följde med?','10 000|6 000|5 000',1,'Det speciella lanseringspaketet innehöll 10 000 Shiny Rocks.']
+]
+const [tagArt,proArt]=(()=>{
  const night='#17233c',leaf='#178761',lime='#9be860',sun='#ffce55',light='#fff9da',red='#ff5a52',sea='#13b9d1',purple='#9054cf'
  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
  const p=(d,f,s='none',w=1)=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>'
@@ -54,5 +82,28 @@ const tagArt=(()=>{
  ['Ett tangentbord och ett frågetecken',rays+b(81,93,238,89,night,12)+repeat(30,i=>b(95+i%10*21,105+Math.floor(i/10)*23,17,17,i%3?light:sea,3))+text(200,83,'?',91,sun)],
  ['En kalender utan årtal',rays+b(119,28,162,153,light,13)+b(119,28,162,40,red,9)+[150,250].map(x=>b(x,12,12,35,night,5)).join('')+text(200,140,'20??',49,night)]
  ]
- return art.map(([alt,svg],i)=>'<svg class="clue" role="img" aria-label="'+alt+'" viewBox="0 0 400 200">'+b(0,0,400,200,['#70dcff','#30679c','#7bd4f5',purple,'#95e8ff','#7dcfff','#ffca6c','#66caff','#7f3853','#28547c','#205a6f',night,purple,'#2a8dbb','#296661','#3b4189'][i])+svg+'</svg>')
+ const tile=(x,y,c)=>b(x,y,48,30,c,4)+b(x+6,y-5,11,6,c)+b(x+29,y-5,11,6,c)+b(x+4,y+22,40,4,'#10244644')
+ const stack=(x,y)=>tile(x,y,red)+tile(x,y-31,sun)+tile(x,y-62,sea)
+ const balloon=(x,y,c)=>l('M'+x+' '+y+'q-14 40 0 85',light,2)+o(x,y,29,night)+o(x,y,26,c)+o(x-9,y-9,6,light)
+ const card=(x,y,c)=>b(x,y,90,116,night,11)+b(x+5,y+5,80,106,c,9)+o(x+45,y+40,19,light)+b(x+18,y+75,54,8,night,4)+b(x+28,y+91,34,6,night,3)
+ const parcel=b(123,75,154,103,red,8)+b(113,58,174,33,light,4)+b(188,58,24,120,sun)+l('M200 58C96 46 163 -22 200 58C237 -22 304 46 200 58',sun,11)
+ const pro=[
+ ['Två pilar mot en stam',field+tree(200,0,1.6)+p('M45 95H123V73L164 109L123 145V123H45ZM355 95H277V73L236 109L277 145V123H355Z',sun,night,4)],
+ ['En labyrint',b(67,12,266,176,night,9)+l('M86 89V29H314V169H86V124H125V69H163V29M205 169V130H274V71H204V94H236M163 169V105',lime,10)+o(82,106,9,red)+o(297,146,8,sun)],
+ ['Vind över trädtoppar',field+tree(92,144,.8)+tree(323,121,1)+l('M40 43H200C245 43 226 2 188 23M98 68H321Q355 68 342 37M130 93H237Q275 93 258 115',light,8)],
+ ['Regn och ett paraply',repeat(43,i=>l('M'+(i*67%400)+' '+(i*47%195)+'l-6 10',light,3))+l('M200 38V151Q200 189 169 169',night,10)+p('M90 100Q200 -50 310 100Q270 74 238 100Q200 74 161 100Q125 74 90 100',red,night,4)],
+ ['Tre jägare och en markering',rays+repeat(3,i=>o(100+i*100,100,39,night)+o(100+i*100,100,30,i===2?sea:lime))+l('M280 80L320 120M320 80L280 120',light,7)],
+ ['Två likadana färger',rays+card(81,43,sun)+card(229,43,sun)+text(200,120,'?',54)],
+ ['En sprucken ballong',rays+p('M205 5L225 62L303 25L267 89L327 112L246 126L262 190L200 149L136 183L155 127L70 104L151 78L121 27L181 63Z',sun)+text(200,119,'POP!',42,night)],
+ ['Två lagkamrater',balloon(107,73,sea)+balloon(292,73,sea)+text(200,121,'−3',50)],
+ ['En stapel byggklossar',rays+stack(176,126)+tile(125,126,lime)+tile(227,126,purple)],
+ ['Ett staket runt ett bygge',field+stack(176,119)+b(87,121,226,11,light)+repeat(8,i=>b(86+30*i,103,15,61,light,6))],
+ ['En kompis lämnar rummet',b(109,27,118,145,night)+b(121,38,92,134,sea)+stack(64,144)+p('M157 85H268V57L339 100L268 144V115H157Z',sun,night,4)],
+ ['Fyra byggen',rays+repeat(4,i=>g('translate('+(48+i*88)+' '+(133+i%2*13)+')',stack(0,0)+text(25,-14,''+(i+1),28,night)))],
+ ['En butik på premiärdagen',b(88,65,224,112,night,9)+repeat(8,i=>b(80+i*30,37,30,51,i%2?red:light,6))+text(200,147,'2022',50,sun)],
+ ['Två hemliga hattar',rays+repeat(2,i=>g('translate('+(118+i*164)+' 122)',b(-43,-70,86,75,night,16)+b(-62,-6,124,20,light,9)+text(0,-18,'?',52)))],
+ ['Ett hjärta med siffran två',rays+p('M200 182Q20 57 132 23Q177 12 200 52Q223 12 268 23Q380 57 200 182',red,light,5)+text(200,120,'2',71)],
+ ['Ett paket med glänsande stenar',rays+parcel+g('translate(85 130) scale(.8)',gem)+g('translate(316 120) scale(.7)',gem)]
+ ]
+ return [art,pro].map(items=>items.map(([alt,svg],i)=>'<svg class="clue" role="img" aria-label="'+alt+'" viewBox="0 0 400 200">'+b(0,0,400,200,['#70dcff','#30679c','#7bd4f5',purple,'#95e8ff','#7dcfff','#ffca6c','#66caff','#7f3853','#28547c','#205a6f',night,purple,'#2a8dbb','#296661','#3b4189'][i])+svg+'</svg>'))
 })()
